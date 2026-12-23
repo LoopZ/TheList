@@ -848,7 +848,7 @@ end;
 
 function TCustomBinaryTree.Find(UniqueID: RawByteString; CaseSensitive : boolean = true): TBinaryTreeNode;
 var
-  T : RawByteString;
+  U : RawByteString;
 begin
   Result := FRoot;
   While Assigned(Result) do begin
@@ -860,12 +860,11 @@ begin
   end;
   // did not find an exact match
   if CaseSensitive then Exit;
-  UniqueID:=UpperCase(UniqueID);
+  U:=UpperCase(UniqueID);
   Result := FRoot;
    While Assigned(Result) do begin
-     T := UpperCase(Result.FUniqueID);
-     if UniqueID = T then Exit;
-     if UniqueID < T then
+     if U = UpperCase(Result.FUniqueID) then Exit;
+     if UniqueID < Result.FUniqueID then
        Result := Result.FLesser
      else
        Result := Result.FGreater;
