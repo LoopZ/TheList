@@ -4295,7 +4295,10 @@ begin
       else begin
         FileSeek(h, 0, fsFromBeginning);
         SetLength(Data, Size);
-        Count:=FileRead(h, Data[0], Size);
+        if Size > 0 then
+          Count:=FileRead(h, Data[0], Size)
+        else
+          Count:=0;
         if Count <> Size then
           Result:=GetLastOSError;
       end;
@@ -4343,7 +4346,8 @@ begin
   Rewrite(F,1);
   R := IOResult;
   if R = 0 then begin
-    BlockWrite(F, Data[0], Length(Data));
+    if Length(Data) > 0 then
+      BlockWrite(F, Data[0], Length(Data));
     R := IOResult;
     Close(F);
     E := IOResult;
