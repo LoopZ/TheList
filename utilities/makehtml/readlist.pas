@@ -269,7 +269,7 @@ begin
       Section:=PopSection(Data, NextLineNumber);
       Header:=PopDelim(Section, LF);
       if Length(Section) = 0 then begin
-        LogMessage(vbNormal, 'processing file: ' +ExtractFileName(Filename));
+        LogMessage(vbNormal, 'empty section at line: ' + IntToStr(LineNumber));
 
       end else begin
         if IsEntry(Header, ID, IK) then begin

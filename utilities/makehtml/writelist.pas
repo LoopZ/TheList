@@ -127,7 +127,7 @@ begin
       tagTargetID(Node.UniqueID,
         tagTableRow('list-index-row',
           tagTableData('identifier-col', ID) +
-          tagTableData('flags-col', Flags) +
+          tagTableData('flag-col', Flags) +
           tagTableData('category-col', CatKey) +
           tagTableData('title-col', tagA(url(Node.UniqueID), T, true))
         )
@@ -276,7 +276,7 @@ begin
     );
 
   if ListFiles[List].Header <> '' then
-    Cat(Body, tagDiv('list-head', ListFiles[List].Header));
+    Cat(Body, tagDiv('list-head', EscapeHTML(ListFiles[List].Header)));
 
   Cat(Body, WriteComments(PathName, ListFiles[List].Comments.First));
 
@@ -344,7 +344,7 @@ begin
       tagSpan('list-date-stamp', D) +
       tagSpan('list-date-parens', ')')
     )
-  ) + tagDiv('list-into',
+  ) + tagDiv('list-intro',
     StringReplace(EscapeHtml(ListIntro), LF + LF, '<br>'+LF+'<br>'+LF, [rfReplaceAll])
   );
   Cat(Body,
