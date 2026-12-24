@@ -18,7 +18,7 @@ uses
   {$ENDIF}
   SysUtils, Classes,
   { you can add units after this }
-  Version, PasExt, BinTree, GloData;
+  Version, PasExt, BinTree, GloData, TokenData;
 
 // Loads The List release files from a directory and prepares for the process
 // of converting their data to HTML.
@@ -150,7 +150,8 @@ begin
       N:=AddToTree(ListFiles[High(ListFiles)].Entries, ID, Item);
       N.LineNumber := LineNumber;
       LogMessage(vbExcessive, TAB + 'Entry: ' + N.UniqueID);
-    end;
+      CreateTokens(N);
+   end;
   end;
 end;
 
@@ -176,6 +177,7 @@ begin
       N.LineNumber := LineNumber;
       Inc(ID);
       LogMessage(vbExcessive, TAB + 'Entry: ' + N.UniqueID);
+      CreateTokens(N);
     end;
   end;
 end;
@@ -207,6 +209,7 @@ begin
       N:=AddToTree(ListFiles[High(ListFiles)].Entries, ID, ID + ' - ' + Item);
       N.LineNumber := LineNumber;
       LogMessage(vbExcessive, TAB + 'Entry: ' + N.UniqueID);
+      CreateTokens(N);
     end;
   end;
 end;
@@ -269,8 +272,7 @@ begin
       Section:=PopSection(Data, NextLineNumber);
       Header:=PopDelim(Section, LF);
       if Length(Section) = 0 then begin
-        LogMessage(vbNormal, 'empty section at line: ' + IntToStr(LineNumber));
-
+        LogMessage(vbMinimal, 'empty section at line: ' + IntToStr(LineNumber));
       end else begin
         if IsEntry(Header, ID, IK) then begin
           // It is a Section entry
@@ -278,6 +280,7 @@ begin
           N.Value:=KeyToVal(IK);
           N.LineNumber := LineNumber;
           LogMessage(vbExcessive, TAB + 'Entry: ' + N.UniqueID);
+          CreateTokens(N);
         end else if (ID = '-') and Assigned(N) then begin
           // Divider is a continuation of previous section or entry
           N.Text:=N.Text + Header + LF + Section;
@@ -320,8 +323,8 @@ begin
               end;
             end
           else begin
-            N:=AddToTree(ListFiles[High(ListFiles)].Comments, ID, Section);
-            N.LineNumber := LineNumber;
+              N:=AddToTree(ListFiles[High(ListFiles)].Comments, ID, Section);
+              N.LineNumber := LineNumber;
             end;
           end;
           if Assigned(N) then
