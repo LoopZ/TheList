@@ -49,7 +49,7 @@ end;
 
 procedure AddToken(const ID, Link : String);
 begin
-  WriteLn(ID, TAB, Link);
+  // WriteLn(ID, TAB, Link);
 end;
 
 procedure AddMemoryTokens(Node : TBinaryTreeNode);
