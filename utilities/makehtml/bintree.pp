@@ -83,10 +83,12 @@ type
   TCustomBinaryTree = class
   private
     FCount: Int64;
+    FMaxIDLength: integer;
     FModified: boolean;
     FRoot: TBinaryTreeNode;
     function GetFirst: TBinaryTreeNode;
     function GetLast: TBinaryTreeNode;
+    function GetMaxIDLength: integer;
     procedure SetModified(AValue: boolean);
   protected
     procedure Attach(var Node : TBinaryTreeNode); virtual;
@@ -131,6 +133,7 @@ type
     property First : TBinaryTreeNode read GetFirst;
     property Last : TBinaryTreeNode read GetLast;
     property Count : Int64 read FCount;
+    property MaxIDLength : integer read GetMaxIDLength;
     property Modified : boolean read FModified write SetModified;
   published
   end;
@@ -316,6 +319,24 @@ begin
   if Assigned(Result) then
     while Assigned(Result.FGreater) do
       Result:=Result.FGreater;
+end;
+
+function TCustomBinaryTree.GetMaxIDLength: integer;
+var
+  Node : TBinaryTreeNode;
+  L : Integer;
+begin
+  if FMaxIDLength < 0 then begin
+    FMaxIDLength:=0;
+    Node:=GetFirst;
+    While Assigned(Node) do begin
+      L:=Length(Node.FUniqueID);
+      if L > FMaxIDLength then
+        FMaxIDLength:=L;
+      Node:=Node.Next;
+    end;
+  end;
+  Result:=FMaxIDLength;
 end;
 
 procedure TCustomBinaryTree.SetModified(AValue: boolean);
@@ -736,6 +757,7 @@ begin
   inherited Create;
   FRoot:=nil;
   FCount:=0;
+  FMaxIDLength:=0;
   FModified:=False;
 end;
 
@@ -748,6 +770,7 @@ end;
 procedure TCustomBinaryTree.Clear;
 begin
   FCount:=0;
+  FMaxIDLength:=0;
   if Assigned(FRoot) then FreeAndNil(FRoot);
 end;
 
@@ -830,10 +853,11 @@ begin
   Result:=nil;
   if UniqueID='' then Exit;
   Result := TBinaryTreeNode.Create(UniqueID);
+  if Not Assigned(Result) then Exit;
   Attach(Result);
-//  if Assigned(Result) then
-  // LogMessage(vbExcessive, UniqueID + ':' + Result.UniqueID);
-  // May return nil if UniqueID already exists in tree
+  if Assigned(Result) and (FMaxIDLength >= 0) and (Length(UniqueID) > FMaxIDLength) then
+    FMaxIDLength:=Length(UniqueID);
+  // Will return nil if UniqueID already exists in tree
 end;
 
 function TCustomBinaryTree.Add(UniqueID: UnicodeString): TBinaryTreeNode;
@@ -906,6 +930,8 @@ end;
 procedure TCustomBinaryTree.Delete(var Node: TBinaryTreeNode);
 begin
   if not DetachSafe(Node) then Exit;
+  if FMaxIDLength = Length(Node.FUniqueID) then
+    FMaxIDLength:=-1;
   Detach(Node);
   FreeAndNil(Node);
 end;
